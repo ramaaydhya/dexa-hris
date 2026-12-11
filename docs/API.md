@@ -61,7 +61,7 @@ Used by paginated endpoints (`GET /api/employees`, `GET /api/attendances/me`, `G
 | `meta.totalPages` | `number` | Total pages (`Math.max(1, Math.ceil(total / limit))`) |
 
 ### 1.3 Success — Message-Only Action (`200 OK`)
-Used by endpoints that perform an action without returning an entity (`POST /api/auth/logout`, `DELETE /api/departments/:id`, `DELETE /api/employees/:id`).
+Used by endpoints that perform an action without returning an entity (`POST /api/auth/logout`, `PATCH /api/auth/change-password`, `DELETE /api/departments/:id`, `DELETE /api/employees/:id`).
 
 ```json
 {
@@ -294,14 +294,12 @@ interface HrAttendanceRecord extends AttendanceRecord {
   ```
   - `currentPassword`: required, non-empty string
   - `newPassword`: required, string, min 8 chars (must differ from `currentPassword`)
-- **Response (`200 OK`)** — Sets `mustChangePassword = false`, revokes all prior refresh tokens, and sets fresh auth cookies:
+- **Response (`200 OK`)** — Sets `mustChangePassword = false`, revokes all prior refresh tokens, and clears `access_token` & `refresh_token` cookies (user must log in again manually):
   ```json
   {
     "success": true,
-    "message": "Kata sandi berhasil diperbarui.",
-    "data": {
-      "user": { "...UserProfile (mustChangePassword: false)" }
-    },
+    "message": "Kata sandi berhasil diperbarui. Silakan masuk kembali dengan kata sandi baru Anda.",
+    "data": null,
     "timestamp": "2026-12-08T01:35:00.000Z"
   }
   ```

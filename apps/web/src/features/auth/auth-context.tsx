@@ -8,6 +8,7 @@ interface AuthContextValue {
   isLoading: boolean;
   login: (email: string, password: string) => Promise<UserProfile>;
   logout: () => Promise<void>;
+  clearSession: () => Promise<void>;
   setUser: (user: UserProfile | null) => void;
 }
 
@@ -51,23 +52,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [queryClient],
   );
 
+  const clearSession = React.useCallback(async () => {
+    await queryClient.cancelQueries();
+    queryClient.setQueryData(AUTH_ME_QUERY_KEY, null);
+    queryClient.removeQueries({
+      predicate: (query) =>
+        query.queryKey[0] !== AUTH_ME_QUERY_KEY[0] ||
+        query.queryKey[1] !== AUTH_ME_QUERY_KEY[1],
+    });
+  }, [queryClient]);
+
   const logout = React.useCallback(async () => {
     try {
       await apiRequest('/auth/logout', { method: 'POST', skipAuthRefresh: true });
     } finally {
-      await queryClient.cancelQueries();
-      queryClient.setQueryData(AUTH_ME_QUERY_KEY, null);
-      queryClient.removeQueries({
-        predicate: (query) =>
-          query.queryKey[0] !== AUTH_ME_QUERY_KEY[0] ||
-          query.queryKey[1] !== AUTH_ME_QUERY_KEY[1],
-      });
+      await clearSession();
     }
-  }, [queryClient]);
+  }, [clearSession]);
 
   const value = React.useMemo(
-    () => ({ user, isLoading, login, logout, setUser }),
-    [user, isLoading, login, logout, setUser],
+    () => ({ user, isLoading, login, logout, clearSession, setUser }),
+    [user, isLoading, login, logout, clearSession, setUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { KeyRound, Loader2, ShieldCheck } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { PasswordInput } from '@/components/custom/PasswordInput';
@@ -11,7 +12,6 @@ import { Label } from '@/components/ui/label';
 import { useAuth } from '@/features/auth/auth-context';
 import { ApiError, apiRequestEnvelope } from '@/lib/api-client';
 import { formatWibShortDate } from '@/lib/date';
-import type { UserProfile } from '@/lib/types';
 
 const changePasswordSchema = z
   .object({
@@ -27,7 +27,8 @@ const changePasswordSchema = z
 type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
 
 export function ProfilePage() {
-  const { user, setUser } = useAuth();
+  const { user, clearSession } = useAuth();
+  const navigate = useNavigate();
 
   const {
     register,
@@ -47,16 +48,17 @@ export function ProfilePage() {
 
   const onSubmit = async (values: ChangePasswordValues) => {
     try {
-      const res = await apiRequestEnvelope<{ user: UserProfile }>('/auth/change-password', {
+      const res = await apiRequestEnvelope<null>('/auth/change-password', {
         method: 'PATCH',
         body: {
           currentPassword: values.currentPassword,
           newPassword: values.newPassword,
         },
       });
-      setUser(res.data.user);
       reset();
+      await clearSession();
       toast.success(res.message);
+      navigate('/login', { replace: true });
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : 'Gagal memperbarui kata sandi.');
     }

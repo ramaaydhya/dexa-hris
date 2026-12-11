@@ -107,14 +107,23 @@ describe('DexaHRIS API (e2e)', () => {
       expect(forbiddenRes.body.error.code).toBe('FORBIDDEN');
       await empAgent.get('/api/attendances').expect(403);
 
-      // 5. Employee changes their own password -> mustChangePassword becomes false
+      // 5. Employee changes their own password -> revokes session & clears cookies, requiring manual re-login
       const newPassword = 'MyNewSecurePassword123!';
       const changeRes = await empAgent
         .patch('/api/auth/change-password')
         .send({ currentPassword: generatedPassword, newPassword })
         .expect(200);
       expect(changeRes.body.success).toBe(true);
-      expect(changeRes.body.data.user.mustChangePassword).toBe(false);
+      expect(changeRes.body.data).toBeNull();
+
+      // Session must be cleared until employee logs back in manually
+      await empAgent.get('/api/auth/me').expect(401);
+
+      const reloginRes = await empAgent
+        .post('/api/auth/login')
+        .send({ email: createdEmail, password: newPassword })
+        .expect(200);
+      expect(reloginRes.body.data.user.mustChangePassword).toBe(false);
 
       // 6. Clock-In requires photo
       const missingPhotoRes = await empAgent.post('/api/attendances/clock-in').expect(400);

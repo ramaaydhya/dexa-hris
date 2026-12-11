@@ -274,17 +274,8 @@ export class AuthService {
       }),
     ]);
 
-    const tokens = await this.issueTokenPair({
-      sub: employee.id,
-      email: employee.email,
-      role: employee.role,
-    });
-
-    const user = await this.getMe(employeeId);
     return {
-      message: 'Kata sandi berhasil diperbarui.',
-      user,
-      tokens,
+      message: 'Kata sandi berhasil diperbarui. Silakan masuk kembali dengan kata sandi baru Anda.',
     };
   }
 

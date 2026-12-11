@@ -110,11 +110,14 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @ApiCookieAuth('access_token')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Ubah kata sandi sendiri (menghapus tanda kata sandi sementara)' })
-  @ApiSuccessResponse({
-    type: AuthUserDataDto,
-    messageExample: 'Kata sandi berhasil diperbarui.',
-    description: 'Kata sandi diperbarui, sesi lama dicabut, dan cookie sesi baru diterbitkan.',
+  @ApiOperation({
+    summary: 'Ubah kata sandi sendiri (menghapus tanda kata sandi sementara dan mencabut sesi)',
+  })
+  @ApiMessageResponse({
+    messageExample:
+      'Kata sandi berhasil diperbarui. Silakan masuk kembali dengan kata sandi baru Anda.',
+    description:
+      'Password updated, all refresh tokens revoked, and auth cookies cleared. User must log in again.',
   })
   @ApiErrorResponses(HttpStatus.BAD_REQUEST, HttpStatus.UNAUTHORIZED)
   async changePassword(
@@ -123,8 +126,8 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const result = await this.authService.changePassword(user.id, dto);
-    this.setAuthCookies(res, result.tokens);
-    return ApiPayload.ok({ user: result.user }, result.message);
+    this.clearAuthCookies(res);
+    return ApiPayload.message(result.message);
   }
 
   private setAuthCookies(res: Response, tokens: AuthTokens) {

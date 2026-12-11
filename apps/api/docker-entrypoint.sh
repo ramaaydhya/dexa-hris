@@ -4,7 +4,9 @@ set -e
 echo "[api] Running Prisma migrations..."
 ./node_modules/.bin/prisma migrate deploy
 
-if [ "${RUN_SEED:-true}" = "true" ]; then
+: "${RUN_SEED:?RUN_SEED environment variable is required}"
+
+if [ "$RUN_SEED" = "true" ]; then
   echo "[api] Running idempotent seed..."
   ./node_modules/.bin/tsx prisma/seed.ts
 fi

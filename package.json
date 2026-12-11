@@ -1,0 +1,26 @@
+{
+  "name": "dexa-hris",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.10.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "esbuild",
+      "@nestjs/core"
+    ]
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "dev:api": "pnpm --filter @dexa-hris/api dev",
+    "dev:web": "pnpm --filter @dexa-hris/web dev",
+    "build": "pnpm --filter @dexa-hris/api build && pnpm --filter @dexa-hris/web build",
+    "test": "pnpm --filter @dexa-hris/api test && pnpm --filter @dexa-hris/web test",
+    "test:e2e": "pnpm --filter @dexa-hris/api test:e2e",
+    "prisma:generate": "pnpm --filter @dexa-hris/api prisma:generate",
+    "prisma:migrate": "pnpm --filter @dexa-hris/api prisma:migrate",
+    "prisma:seed": "pnpm --filter @dexa-hris/api prisma:seed"
+  }
+}

@@ -1,0 +1,25 @@
+.agents
+skills-lock.json
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+coverage/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Uploads & runtime data
+uploads/
+apps/api/uploads/
+
+# Logs & OS
+*.log
+.DS_Store
+*.swp

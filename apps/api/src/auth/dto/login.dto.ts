@@ -12,6 +12,6 @@ export class LoginDto {
   @ApiProperty({ example: 'Password123!' })
   @IsString()
   @IsNotEmpty({ message: 'Kata sandi wajib diisi.' })
-  @MinLength(6, { message: 'Kata sandi minimal 6 karakter.' })
+  @MinLength(8, { message: 'Kata sandi minimal 8 karakter.' })
   password!: string;
 }

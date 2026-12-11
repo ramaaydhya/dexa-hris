@@ -35,12 +35,12 @@ describe('LoginPage', () => {
       target: { value: 'invalid-email' },
     });
     fireEvent.change(screen.getByLabelText('Kata Sandi'), {
-      target: { value: '123' },
+      target: { value: '1234567' },
     });
 
     await waitFor(() => {
       expect(screen.getByText('Format email tidak valid.')).toBeInTheDocument();
-      expect(screen.getByText('Kata sandi minimal 6 karakter.')).toBeInTheDocument();
+      expect(screen.getByText('Kata sandi minimal 8 karakter.')).toBeInTheDocument();
     });
     expect(submitButton).toBeDisabled();
     expect(mockLogin).not.toHaveBeenCalled();

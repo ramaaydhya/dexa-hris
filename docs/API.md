@@ -97,10 +97,10 @@ Returned when DTO / query validation fails (`ValidationPipe`).
   "error": {
     "statusCode": 400,
     "code": "VALIDATION_ERROR",
-    "message": "Format email tidak valid., Kata sandi minimal 6 karakter.",
+    "message": "Format email tidak valid., Kata sandi minimal 8 karakter.",
     "details": [
       { "field": "email", "messages": ["Format email tidak valid."] },
-      { "field": "password", "messages": ["Kata sandi minimal 6 karakter."] }
+      { "field": "password", "messages": ["Kata sandi minimal 8 karakter."] }
     ]
   },
   "path": "/api/auth/login",
@@ -215,7 +215,7 @@ interface HrAttendanceRecord extends AttendanceRecord {
   }
   ```
   - `email`: required, valid email (trimmed & lowercased)
-  - `password`: required, string, min 6 chars
+  - `password`: required, string, min 8 chars
 - **Response (`200 OK`)** — Sets `HttpOnly` cookies `access_token` (`Path=/api`) and `refresh_token` (`Path=/api/auth`):
   ```json
   {

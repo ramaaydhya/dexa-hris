@@ -1,10 +1,11 @@
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Building2, Eye, EyeOff, Loader2, LogIn } from 'lucide-react';
+import { Building2, Loader2, LogIn } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { z } from 'zod';
+import { PasswordInput } from '@/components/custom/PasswordInput';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -23,7 +24,6 @@ export function LoginPage() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const [serverError, setServerError] = React.useState<string | null>(null);
-  const [showPassword, setShowPassword] = React.useState(false);
   const [isRedirecting, setIsRedirecting] = React.useState(false);
 
   const {
@@ -130,31 +130,13 @@ export function LoginPage() {
 
               <div className="space-y-1.5">
                 <Label htmlFor="password">Kata Sandi</Label>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="current-password"
-                    placeholder="Masukkan kata sandi"
-                    className="pr-10"
-                    disabled={isBusy}
-                    {...passwordField}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    disabled={isBusy}
-                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                    aria-pressed={showPassword}
-                    className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-r-md disabled:pointer-events-none disabled:opacity-50"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <Eye className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
+                <PasswordInput
+                  id="password"
+                  autoComplete="current-password"
+                  placeholder="Masukkan kata sandi"
+                  disabled={isBusy}
+                  {...passwordField}
+                />
                 {errors.password && (
                   <p className="text-xs text-destructive">{errors.password.message}</p>
                 )}

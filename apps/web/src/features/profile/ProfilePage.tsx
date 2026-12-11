@@ -3,10 +3,10 @@ import { KeyRound, Loader2, ShieldCheck } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
+import { PasswordInput } from '@/components/custom/PasswordInput';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/features/auth/auth-context';
 import { ApiError, apiRequestEnvelope } from '@/lib/api-client';
@@ -133,10 +133,11 @@ export function ProfilePage() {
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="currentPassword">Kata Sandi Saat Ini</Label>
-                <Input
+                <PasswordInput
                   id="currentPassword"
-                  type="password"
                   autoComplete="current-password"
+                  fieldLabel="kata sandi saat ini"
+                  disabled={isSubmitting}
                   {...register('currentPassword')}
                 />
                 {errors.currentPassword && (
@@ -146,10 +147,11 @@ export function ProfilePage() {
 
               <div className="space-y-1.5">
                 <Label htmlFor="newPassword">Kata Sandi Baru</Label>
-                <Input
+                <PasswordInput
                   id="newPassword"
-                  type="password"
                   autoComplete="new-password"
+                  fieldLabel="kata sandi baru"
+                  disabled={isSubmitting}
                   {...register('newPassword')}
                 />
                 {errors.newPassword && (
@@ -159,10 +161,11 @@ export function ProfilePage() {
 
               <div className="space-y-1.5">
                 <Label htmlFor="confirmPassword">Konfirmasi Kata Sandi Baru</Label>
-                <Input
+                <PasswordInput
                   id="confirmPassword"
-                  type="password"
                   autoComplete="new-password"
+                  fieldLabel="konfirmasi kata sandi baru"
+                  disabled={isSubmitting}
                   {...register('confirmPassword')}
                 />
                 {errors.confirmPassword && (

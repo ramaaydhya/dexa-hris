@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Building2, Loader2, LogIn } from 'lucide-react';
+import { Building2, Eye, EyeOff, Loader2, LogIn } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -23,28 +23,53 @@ export function LoginPage() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const [serverError, setServerError] = React.useState<string | null>(null);
+  const [showPassword, setShowPassword] = React.useState(false);
+  const [isRedirecting, setIsRedirecting] = React.useState(false);
 
   const {
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
+    mode: 'onChange',
     defaultValues: { email: '', password: '' },
   });
+
+  const emailValue = watch('email');
+  const passwordValue = watch('password');
+  const isCredentialsValid = loginSchema.safeParse({
+    email: emailValue,
+    password: passwordValue,
+  }).success;
 
   if (user) {
     return <Navigate to={user.role === 'HR_ADMIN' ? '/hr/monitoring' : '/attendance'} replace />;
   }
 
+  const isBusy = isSubmitting || isRedirecting;
+  const isSubmitDisabled = isBusy || !isCredentialsValid || Boolean(serverError);
+
+  const clearServerError = () => {
+    if (serverError) {
+      setServerError(null);
+    }
+  };
+
+  const emailField = register('email', { onChange: clearServerError });
+  const passwordField = register('password', { onChange: clearServerError });
+
   const onSubmit = async (values: LoginFormValues) => {
     setServerError(null);
     try {
       const loggedIn = await login(values.email, values.password);
+      setIsRedirecting(true);
       toast.success(`Selamat datang, ${loggedIn.fullName}!`);
       navigate(loggedIn.role === 'HR_ADMIN' ? '/hr/monitoring' : '/attendance', { replace: true });
     } catch (err) {
+      setIsRedirecting(false);
       const message =
         err instanceof ApiError ? err.message : 'Gagal masuk ke sistem. Coba lagi.';
       setServerError(message);
@@ -52,8 +77,9 @@ export function LoginPage() {
   };
 
   const fillDemo = (email: string) => {
-    setValue('email', email, { shouldValidate: true });
-    setValue('password', 'Password123!', { shouldValidate: true });
+    setServerError(null);
+    setValue('email', email, { shouldValidate: true, shouldDirty: true });
+    setValue('password', 'Password123!', { shouldValidate: true, shouldDirty: true });
   };
 
   return (
@@ -94,7 +120,8 @@ export function LoginPage() {
                   type="email"
                   autoComplete="email"
                   placeholder="nama@dexahris.local"
-                  {...register('email')}
+                  disabled={isBusy}
+                  {...emailField}
                 />
                 {errors.email && (
                   <p className="text-xs text-destructive">{errors.email.message}</p>
@@ -103,20 +130,38 @@ export function LoginPage() {
 
               <div className="space-y-1.5">
                 <Label htmlFor="password">Kata Sandi</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  autoComplete="current-password"
-                  placeholder="Masukkan kata sandi"
-                  {...register('password')}
-                />
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    placeholder="Masukkan kata sandi"
+                    className="pr-10"
+                    disabled={isBusy}
+                    {...passwordField}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    disabled={isBusy}
+                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                    aria-pressed={showPassword}
+                    className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-r-md disabled:pointer-events-none disabled:opacity-50"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
                 {errors.password && (
                   <p className="text-xs text-destructive">{errors.password.message}</p>
                 )}
               </div>
 
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
-                {isSubmitting ? (
+              <Button type="submit" className="w-full" disabled={isSubmitDisabled}>
+                {isBusy ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
                     Memproses...

@@ -4,6 +4,47 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as zlib from 'zlib';
 
+function loadDotEnvIfPresent() {
+  const envPath = path.resolve(__dirname, '../.env');
+  if (!fs.existsSync(envPath)) {
+    return;
+  }
+
+  const content = fs.readFileSync(envPath, 'utf8');
+  for (const rawLine of content.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) {
+      continue;
+    }
+    const separatorIdx = line.indexOf('=');
+    if (separatorIdx <= 0) {
+      continue;
+    }
+    const key = line.slice(0, separatorIdx).trim();
+    let value = line.slice(separatorIdx + 1).trim();
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
+      value = value.slice(1, -1);
+    }
+    if (process.env[key] === undefined) {
+      process.env[key] = value;
+    }
+  }
+}
+
+function requireProcessEnv(key: string): string {
+  const value = process.env[key]?.trim();
+  if (!value) {
+    throw new Error(`Missing required environment variable: ${key}`);
+  }
+  return value;
+}
+
+loadDotEnvIfPresent();
+requireProcessEnv('DATABASE_URL');
+
 const prisma = new PrismaClient();
 
 function crc32(buf: Buffer): number {
@@ -78,7 +119,7 @@ function createPlaceholderPng(rBase: number, gBase: number, bBase: number): Buff
 }
 
 function getWibDateString(offsetDays = 0): string {
-  const tz = process.env.APP_TIMEZONE || 'Asia/Jakarta';
+  const tz = requireProcessEnv('APP_TIMEZONE');
   const target = new Date(Date.now() + offsetDays * 24 * 60 * 60 * 1000);
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: tz,
@@ -106,7 +147,7 @@ function ensureSeedPhoto(uploadDir: string, relPath: string, rgb: [number, numbe
 }
 
 async function main() {
-  const uploadDir = process.env.UPLOAD_DIR || './uploads';
+  const uploadDir = requireProcessEnv('UPLOAD_DIR');
   const defaultPassword = 'Password123!';
   const passwordHash = await bcrypt.hash(defaultPassword, 10);
 

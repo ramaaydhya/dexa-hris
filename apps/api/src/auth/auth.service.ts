@@ -8,6 +8,7 @@ import { JwtService } from '@nestjs/jwt';
 import { EmployeeStatus } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
+import { getRequiredConfig } from '../common/config/env.validation';
 import { formatDateOnly } from '../common/utils/timezone.util';
 import { PrismaService } from '../prisma/prisma.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
@@ -41,9 +42,13 @@ const PROFILE_SELECT = {
   },
 } as const;
 
-function parseDurationToMs(expr: string, fallbackMs: number): number {
-  const match = /^(\d+)([smhd])$/.exec(expr.trim());
-  if (!match) return fallbackMs;
+function parseDurationToMs(expr: string, keyName: string): number {
+  const match = /^([1-9]\d*)([smhd])$/.exec(expr.trim());
+  if (!match) {
+    throw new Error(
+      `Invalid duration expression for ${keyName}: "${expr}" (expected <positive-integer><s|m|h|d>)`,
+    );
+  }
   const value = Number(match[1]);
   const unit = match[2];
   const multipliers: Record<string, number> = {
@@ -63,22 +68,24 @@ function hashToken(raw: string): string {
 export class AuthService {
   private readonly accessSecret: string;
   private readonly refreshSecret: string;
-  private readonly accessExpiresIn: string;
-  private readonly refreshExpiresIn: string;
+  private readonly accessMaxAgeMs: number;
+  private readonly refreshMaxAgeMs: number;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
   ) {
-    this.accessSecret =
-      this.configService.get<string>('JWT_ACCESS_SECRET') ||
-      'dev-access-secret-fallback-min-32-chars';
-    this.refreshSecret =
-      this.configService.get<string>('JWT_REFRESH_SECRET') ||
-      'dev-refresh-secret-fallback-min-32-chars';
-    this.accessExpiresIn = this.configService.get<string>('JWT_ACCESS_EXPIRES_IN') || '15m';
-    this.refreshExpiresIn = this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') || '7d';
+    this.accessSecret = getRequiredConfig(this.configService, 'JWT_ACCESS_SECRET');
+    this.refreshSecret = getRequiredConfig(this.configService, 'JWT_REFRESH_SECRET');
+    this.accessMaxAgeMs = parseDurationToMs(
+      getRequiredConfig(this.configService, 'JWT_ACCESS_EXPIRES_IN'),
+      'JWT_ACCESS_EXPIRES_IN',
+    );
+    this.refreshMaxAgeMs = parseDurationToMs(
+      getRequiredConfig(this.configService, 'JWT_REFRESH_EXPIRES_IN'),
+      'JWT_REFRESH_EXPIRES_IN',
+    );
   }
 
   async login(dto: LoginDto) {
@@ -282,8 +289,8 @@ export class AuthService {
   }
 
   private async issueTokenPair(payload: JwtPayload): Promise<AuthTokens> {
-    const accessMaxAgeMs = parseDurationToMs(this.accessExpiresIn, 15 * 60 * 1000);
-    const refreshMaxAgeMs = parseDurationToMs(this.refreshExpiresIn, 7 * 24 * 60 * 60 * 1000);
+    const accessMaxAgeMs = this.accessMaxAgeMs;
+    const refreshMaxAgeMs = this.refreshMaxAgeMs;
 
     const accessToken = await this.jwtService.signAsync(payload, {
       secret: this.accessSecret,

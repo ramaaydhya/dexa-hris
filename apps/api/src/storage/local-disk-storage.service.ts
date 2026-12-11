@@ -4,6 +4,10 @@ import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
 import {
+  getRequiredConfig,
+  getRequiredNumberConfig,
+} from '../common/config/env.validation';
+import {
   FileStreamResult,
   StorageService,
   StoredFileResult,
@@ -61,9 +65,9 @@ export class LocalDiskStorageService implements StorageService {
   private readonly maxBytes: number;
 
   constructor(private readonly configService: ConfigService) {
-    const configuredDir = this.configService.get<string>('UPLOAD_DIR') || './uploads';
+    const configuredDir = getRequiredConfig(this.configService, 'UPLOAD_DIR');
     this.baseDir = path.resolve(configuredDir);
-    const maxMb = Number(this.configService.get<string>('MAX_UPLOAD_SIZE_MB') || 5);
+    const maxMb = getRequiredNumberConfig(this.configService, 'MAX_UPLOAD_SIZE_MB');
     this.maxBytes = maxMb * 1024 * 1024;
   }
 

@@ -22,6 +22,7 @@ import {
   ApiMessageResponse,
   ApiSuccessResponse,
 } from '../common/swagger/api-envelope-response.decorator';
+import { getRequiredBooleanConfig } from '../common/config/env.validation';
 import { AuthService, AuthTokens } from './auth.service';
 import { AuthUserDataDto, UserProfileDto } from './dto/auth-response.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
@@ -37,7 +38,7 @@ export class AuthController {
     private readonly authService: AuthService,
     configService: ConfigService,
   ) {
-    this.cookieSecure = configService.get<string>('COOKIE_SECURE') === 'true';
+    this.cookieSecure = getRequiredBooleanConfig(configService, 'COOKIE_SECURE');
   }
 
   @Post('login')

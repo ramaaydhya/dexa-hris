@@ -1,4 +1,4 @@
-export function getDateStringInTimezone(date: Date = new Date(), timeZone = 'Asia/Jakarta'): string {
+export function getDateStringInTimezone(date: Date, timeZone: string): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone,
     year: 'numeric',

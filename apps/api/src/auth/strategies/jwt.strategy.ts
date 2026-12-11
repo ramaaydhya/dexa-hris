@@ -4,6 +4,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { EmployeeStatus, Role } from '@prisma/client';
 import { Request } from 'express';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import { getRequiredConfig } from '../../common/config/env.validation';
 import { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -29,8 +30,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     super({
       jwtFromRequest: extractJwtFromCookieOrHeader,
       ignoreExpiration: false,
-      secretOrKey:
-        configService.get<string>('JWT_ACCESS_SECRET') || 'dev-access-secret-fallback-min-32-chars',
+      secretOrKey: getRequiredConfig(configService, 'JWT_ACCESS_SECRET'),
     });
   }
 

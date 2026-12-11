@@ -3,6 +3,10 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
+import {
+  getRequiredConfig,
+  getRequiredNumberConfig,
+} from './common/config/env.validation';
 import { configureHttpApp } from './common/http/configure-app';
 
 async function bootstrap() {
@@ -15,13 +19,11 @@ async function bootstrap() {
     }),
   );
 
-  const corsOrigin = configService.get<string>('CORS_ORIGIN');
-  if (corsOrigin) {
-    app.enableCors({
-      origin: corsOrigin.split(',').map((o) => o.trim()),
-      credentials: true,
-    });
-  }
+  const corsOrigin = getRequiredConfig(configService, 'CORS_ORIGIN');
+  app.enableCors({
+    origin: corsOrigin.split(',').map((o) => o.trim()),
+    credentials: true,
+  });
 
   configureHttpApp(app);
 
@@ -39,7 +41,7 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api/docs', app, document);
 
-  const port = Number(configService.get<string>('PORT') || 3000);
+  const port = getRequiredNumberConfig(configService, 'PORT');
   await app.listen(port);
   console.log(`DexaHRIS API running on http://localhost:${port}/api (Swagger: /api/docs)`);
 }

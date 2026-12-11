@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { EmployeeStatus, Prisma, Role } from '@prisma/client';
+import { getRequiredConfig } from '../common/config/env.validation';
 import { AuthenticatedUser } from '../common/interfaces/authenticated-user.interface';
 import {
   formatDateOnly,
@@ -72,7 +73,7 @@ export class AttendancesService {
     private readonly configService: ConfigService,
     @Inject(STORAGE_SERVICE) private readonly storageService: StorageService,
   ) {
-    this.timeZone = this.configService.get<string>('APP_TIMEZONE') || 'Asia/Jakarta';
+    this.timeZone = getRequiredConfig(this.configService, 'APP_TIMEZONE');
   }
 
   async getToday(employeeId: string) {
